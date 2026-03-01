@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomo Total — Panel de Reservas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0f0f;
+  --paper: #faf9f6;
+  --cream: #f0ede6;
+  --gold: #c9a84c;
+  --gold-light: #e8d49a;
+  --green: #2d6a4f;
+  --green-light: #d8f3dc;
+  --red: #c1121f;
+  --red-light: #ffe0e0;
+  --blue: #1d3557;
+  --blue-light: #e8f0fb;
+  --muted: #8a8580;
+  --border: #e2ddd6;
+  --shadow: 0 2px 20px rgba(15,15,15,0.08);
+  --shadow-lg: 0 8px 40px rgba(15,15,15,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 260px;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo-mark {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+.logo-mark span { color: var(--gold); }
+
+.salon-name {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4px;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+}
+
+.nav-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 8px 12px 6px;
+  font-weight: 600;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: rgba(255,255,255,0.55);
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: var(--gold); color: var(--ink); font-weight: 600; }
+.nav-item .icon { font-size: 16px; }
+
+.sidebar-bottom {
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(45,106,79,0.2);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #6fcf97;
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  background: #6fcf97;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.4; }
+}
+
+/* MAIN */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-primary:hover { background: #333; transform: translateY(-1px); box-shadow: var(--shadow); }
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--ink);
+}
+.btn-outline:hover { border-color: var(--ink); }
+
+/* CONTENT */
+.content { padding: 28px 32px; flex: 1; }
+
+/* STATS ROW */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card.gold::before { background: var(--gold); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.blue::before { background: var(--blue); }
+.stat-card.red::before { background: var(--red); }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-delta {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 500;
+}
+
+.stat-delta.neg { color: var(--red); }
+
+/* CALENDAR TABS */
+.view-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+  width: fit-content;
+}
+
+.tab {
+  padding: 7px 20px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.tab.active { background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+
+/* CALENDAR GRID */
+.calendar-section {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+  color: var(--ink);
+}
+
+.nav-btn:hover { border-color: var(--ink); background: var(--cream); }
+
+.cal-month {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+}
+
+/* WEEK VIEW */
+.week-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+}
+
+.week-header {
+  display: contents;
+}
+
+.week-header-cell {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.week-header-cell .day-name {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.week-header-cell .day-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.week-header-cell.today .day-num {
+  background: var(--ink);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-col {
+  border-right: 1px solid var(--border);
+}
+
+.time-slot {
+  height: 52px;
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 8px 0;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(226,221,214,0.5);
+}
+
+.day-col {
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+
+.day-slot {
+  height: 52px;
+  border-bottom: 1px solid rgba(226,221,214,0.5);
+  position: relative;
+}
+
+.appointment {
+  position: absolute;
+  left: 3px; right: 3px;
+  border-radius: 6px;
+  padding: 5px 7px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.appointment:hover { transform: scale(1.02); box-shadow: var(--shadow); z-index: 10; }
+
+.appointment.green { background: var(--green-light); border-left: 3px solid var(--green); }
+.appointment.gold { background: #fff8e1; border-left: 3px solid var(--gold); }
+.appointment.blue { background: var(--blue-light); border-left: 3px solid var(--blue); }
+
+.appt-name { font-weight: 600; color: var(--ink); }
+.appt-service { color: var(--muted); font-size: 10px; margin-top: 1px; }
+
+/* APPOINTMENTS LIST */
+.appts-section {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.section-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px;
+}
+
+.appt-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 140px 100px 90px 50px;
+  align-items: center;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+  cursor: pointer;
+  gap: 12px;
+}
+
+.appt-row:hover { background: var(--cream); }
+.appt-row:last-child { border-bottom: none; }
+
+.appt-time {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.appt-client { font-weight: 500; font-size: 14px; }
+.appt-phone { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+.appt-service-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.appt-duration { font-size: 13px; color: var(--muted); }
+
+.appt-price {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-pill.confirmed { background: var(--green-light); color: var(--green); }
+.status-pill.pending { background: #fff8e1; color: #b08800; }
+.status-pill.cancelled { background: var(--red-light); color: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,15,15,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  width: 480px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.2s;
+  overflow: hidden;
+}
+
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.modal-close:hover { background: var(--cream); border-color: var(--ink); }
+
+.modal-body { padding: 22px 26px; }
+
+.form-row {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  transition: border-color 0.15s;
+  outline: none;
+}
+
+.form-input:focus, .form-select:focus { border-color: var(--ink); background: #fff; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.modal-footer {
+  padding: 16px 26px 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 300;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* MONTHLY VIEW */
+.month-grid {
+  display: none;
+}
+
+.month-grid.active { display: block; }
+
+.month-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.month-day-name {
+  padding: 10px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.month-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.month-cell {
+  min-height: 90px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 8px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.month-cell:hover { background: var(--cream); }
+.month-cell:nth-child(7n) { border-right: none; }
+
+.month-cell-num {
+  font-size: 13px;
+  font-weight: 500;
+  width: 26px; height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 4px;
+}
+
+.month-cell-num.today {
+  background: var(--ink);
+  color: #fff;
+}
+
+.month-cell.other-month .month-cell-num { color: var(--muted); }
+
+.month-appt-dot {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-appt-dot.green { background: var(--green-light); color: var(--green); }
+.month-appt-dot.gold { background: #fff8e1; color: #b08800; }
+
+.week-view { display: none; }
+.week-view.active { display: block; }
+.list-view { display: none; }
+.list-view.active { display: block; }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Autonomo<span>Total</span></div>
+    <div class="salon-name">Peluquería Dani</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" onclick="setView('agenda')">
+      <span class="icon">📅</span> Agenda
+    </div>
+    <div class="nav-item" onclick="setView('clientes')">
+      <span class="icon">👤</span> Clientes
+    </div>
+    <div class="nav-item" onclick="setView('servicios')">
+      <span class="icon">✂️</span> Servicios
+    </div>
+    <div class="nav-label" style="margin-top:12px">Estadísticas</div>
+    <div class="nav-item" onclick="setView('ingresos')">
+      <span class="icon">💰</span> Ingresos
+    </div>
+    <div class="nav-item" onclick="setView('stats')">
+      <span class="icon">📊</span> Informes
+    </div>
+    <div class="nav-label" style="margin-top:12px">Configuración</div>
+    <div class="nav-item" onclick="setView('config')">
+      <span class="icon">⚙️</span> Ajustes
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      WhatsApp conectado
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">Agenda</div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="openModal()">+ Nueva cita</button>
+      <button class="btn btn-primary">📲 Ver WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card gold">
+        <div class="stat-label">Citas hoy</div>
+        <div class="stat-value" id="statHoy">8</div>
+        <div class="stat-delta">+2 vs ayer</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Esta semana</div>
+        <div class="stat-value" id="statSemana">34</div>
+        <div class="stat-delta">+12% vs semana anterior</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Ingresos mes</div>
+        <div class="stat-value" id="statMes">842€</div>
+        <div class="stat-delta">+8% vs mes anterior</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Tasa ocupación</div>
+        <div class="stat-value">78%</div>
+        <div class="stat-delta neg">−3% vs semana anterior</div>
+      </div>
+    </div>
+
+    <!-- VIEW TABS -->
+    <div class="view-tabs">
+      <button class="tab active" onclick="switchTab('day',this)">Día</button>
+      <button class="tab" onclick="switchTab('week',this)">Semana</button>
+      <button class="tab" onclick="switchTab('month',this)">Mes</button>
+      <button class="tab" onclick="switchTab('list',this)">Lista</button>
+    </div>
+
+    <!-- DAY VIEW -->
+    <div id="dayView">
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <div class="calendar-nav">
+            <button class="nav-btn" onclick="changeDay(-1)">‹</button>
+            <div class="cal-month" id="dayLabel">Domingo, 1 de marzo 2026</div>
+            <button class="nav-btn" onclick="changeDay(1)">›</button>
+          </div>
+          <button class="btn btn-outline" onclick="goToday()">Hoy</button>
+        </div>
+        <div id="dayTimeline" style="max-height: 500px; overflow-y: auto;">
+          <!-- generado por JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK VIEW -->
+    <div id="weekView" class="week-view">
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <div class="calendar-nav">
+            <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+            <div class="cal-month" id="weekLabel">Semana del 1 al 7 de marzo 2026</div>
+            <button class="nav-btn" onclick="changeWeek(1)">›</button>
+          </div>
+        </div>
+        <div id="weekGrid"></div>
+      </div>
+    </div>
+
+    <!-- MONTH VIEW -->
+    <div id="monthView" class="month-grid">
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <div class="calendar-nav">
+            <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+            <div class="cal-month" id="monthLabel">Marzo 2026</div>
+            <button class="nav-btn" onclick="changeMonth(1)">›</button>
+          </div>
+        </div>
+        <div id="monthGrid"></div>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="listView" class="list-view">
+      <div class="appts-section">
+        <div class="section-header">
+          <div class="section-title">Todas las citas</div>
+          <div style="display:flex;gap:8px">
+            <input type="date" class="form-input" style="width:160px;padding:7px 10px" id="filterDate">
+            <select class="form-select" style="width:160px;padding:7px 10px" id="filterService">
+              <option value="">Todos los servicios</option>
+            </select>
+          </div>
+        </div>
+        <div id="listBody"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL NUEVA CITA -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nueva cita</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">Nombre del cliente</label>
+        <input class="form-input" id="mNombre" placeholder="Ej: Carlos García">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Teléfono</label>
+        <input class="form-input" id="mTelefono" placeholder="+34 600 000 000" type="tel">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Servicio</label>
+        <select class="form-select" id="mServicio" onchange="updateDuration()">
+          <option value="">Selecciona servicio</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-row" style="margin:0">
+          <label class="form-label">Fecha</label>
+          <input class="form-input" id="mFecha" type="date">
+        </div>
+        <div class="form-row" style="margin:0">
+          <label class="form-label">Hora</label>
+          <input class="form-input" id="mHora" type="time" value="10:00">
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:14px">
+        <label class="form-label">Notas (opcional)</label>
+        <input class="form-input" id="mNotas" placeholder="Preferencias, alergias...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCita()">Confirmar cita</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Cita añadida correctamente</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const servicios = [
+  { id:1, nombre:'Corte adulto',    precio:10, duracion:20 },
+  { id:2, nombre:'Corte niño',      precio:8,  duracion:20 },
+  { id:3, nombre:'Corte jubilado',  precio:6,  duracion:20 },
+  { id:4, nombre:'Barba',           precio:8,  duracion:10 },
+  { id:5, nombre:'Combo corte+barba', precio:15, duracion:30 },
+];
+
+const colores = ['green','gold','blue','green','gold'];
+
+let citas = [
+  { id:1, cliente:'Ismael R.',   tel:'658837652', servicio_id:1, fecha:'2026-03-01', hora:'09:30', duracion:20, precio:10, estado:'confirmada' },
+  { id:2, cliente:'María L.',    tel:'600111222', servicio_id:5, fecha:'2026-03-01', hora:'10:00', duracion:30, precio:15, estado:'confirmada' },
+  { id:3, cliente:'Pedro G.',    tel:'611333444', servicio_id:4, fecha:'2026-03-01', hora:'10:40', duracion:10, precio:8,  estado:'confirmada' },
+  { id:4, cliente:'Ana T.',      tel:'622555666', servicio_id:1, fecha:'2026-03-01', hora:'11:00', duracion:20, precio:10, estado:'pendiente'  },
+  { id:5, cliente:'Luis M.',     tel:'633777888', servicio_id:2, fecha:'2026-03-01', hora:'11:30', duracion:20, precio:8,  estado:'confirmada' },
+  { id:6, cliente:'Carmen V.',   tel:'644999000', servicio_id:3, fecha:'2026-03-01', hora:'12:00', duracion:20, precio:6,  estado:'confirmada' },
+  { id:7, cliente:'Roberto F.',  tel:'655111222', servicio_id:1, fecha:'2026-03-01', hora:'16:00', duracion:20, precio:10, estado:'confirmada' },
+  { id:8, cliente:'Sofía B.',    tel:'666333444', servicio_id:5, fecha:'2026-03-01', hora:'16:30', duracion:30, precio:15, estado:'confirmada' },
+  { id:9, cliente:'Miguel A.',   tel:'677555666', servicio_id:4, fecha:'2026-03-02', hora:'10:00', duracion:10, precio:8,  estado:'confirmada' },
+  { id:10, cliente:'Elena C.',   tel:'688777888', servicio_id:1, fecha:'2026-03-02', hora:'10:20', duracion:20, precio:10, estado:'confirmada' },
+  { id:11, cliente:'Jorge P.',   tel:'699999000', servicio_id:2, fecha:'2026-03-03', hora:'11:00', duracion:20, precio:8,  estado:'confirmada' },
+  { id:12, cliente:'Laura S.',   tel:'600222333', servicio_id:5, fecha:'2026-03-04', hora:'16:00', duracion:30, precio:15, estado:'pendiente'  },
+  { id:13, cliente:'Antonio H.', tel:'611444555', servicio_id:1, fecha:'2026-03-05', hora:'10:00', duracion:20, precio:10, estado:'confirmada' },
+  { id:14, cliente:'Isabel N.',  tel:'622666777', servicio_id:3, fecha:'2026-03-07', hora:'11:30', duracion:20, precio:6,  estado:'confirmada' },
+];
+
+let currentDay  = new Date('2026-03-01');
+let currentWeek = new Date('2026-03-01');
+let currentMonth = new Date('2026-03-01');
+let currentTab = 'day';
+
+const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const dias   = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const diasCorto = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+function getSrv(id) { return servicios.find(s=>s.id===id) || {}; }
+function fmtDate(d) { return d.toISOString().split('T')[0]; }
+function timeToMin(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+
+// ── POPULATE DROPDOWNS ────────────────────────────────────────────────────────
+function populateDropdowns() {
+  const sel = document.getElementById('mServicio');
+  const flt = document.getElementById('filterService');
+  servicios.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.nombre} — ${s.precio}€</option>`;
+    flt.innerHTML += `<option value="${s.id}">${s.nombre}</option>`;
+  });
+  const today = new Date('2026-03-01');
+  document.getElementById('mFecha').value = fmtDate(today);
+}
+
+// ── DAY VIEW ──────────────────────────────────────────────────────────────────
+function renderDay() {
+  const dateStr = fmtDate(currentDay);
+  const label = `${dias[currentDay.getDay()]}, ${currentDay.getDate()} de ${meses[currentDay.getMonth()]} ${currentDay.getFullYear()}`;
+  document.getElementById('dayLabel').textContent = label;
+
+  const citasDia = citas.filter(c => c.fecha === dateStr).sort((a,b) => timeToMin(a.hora)-timeToMin(b.hora));
+  const hours = [];
+  for (let h=9; h<=20; h++) hours.push(h);
+
+  let html = '<table style="width:100%;border-collapse:collapse">';
+  hours.forEach(h => {
+    const hStr = String(h).padStart(2,'0')+':00';
+    const citasHora = citasDia.filter(c => Math.floor(timeToMin(c.hora)/60)===h);
+    const slotsHTML = citasHora.length ? citasHora.map((c,i) => {
+      const s = getSrv(c.servicio_id);
+      const col = colores[(c.servicio_id-1)%colores.length];
+      const badge = c.estado==='confirmada'
+        ? '<span class="status-pill confirmed">✓</span>'
+        : '<span class="status-pill pending">⏳</span>';
+      return `<div class="appointment ${col}" style="position:relative;margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span class="appt-name">${c.cliente}</span>${badge}
+        </div>
+        <div class="appt-service">${s.nombre} · ${c.hora} · ${s.duracion||20}min · ${c.precio}€</div>
+      </div>`;
+    }).join('') : '<div style="height:48px"></div>';
+
+    html += `<tr style="border-bottom:1px solid var(--border)">
+      <td style="width:64px;padding:8px 12px;vertical-align:top;font-size:12px;color:var(--muted);font-weight:500;border-right:1px solid var(--border)">${hStr}</td>
+      <td style="padding:6px 12px;vertical-align:top">${slotsHTML}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('dayTimeline').innerHTML = html;
+}
+
+function changeDay(n) {
+  currentDay.setDate(currentDay.getDate()+n);
+  renderDay();
+}
+
+function goToday() {
+  currentDay = new Date('2026-03-01');
+  renderDay();
+}
+
+// ── WEEK VIEW ─────────────────────────────────────────────────────────────────
+function renderWeek() {
+  const monday = new Date(currentWeek);
+  const day = monday.getDay();
+  monday.setDate(monday.getDate() - (day===0?6:day-1));
+
+  const days = [];
+  for (let i=0;i<7;i++) {
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    days.push(d);
+  }
+
+  const start = fmtDate(days[0]), end = fmtDate(days[6]);
+  document.getElementById('weekLabel').textContent = `Semana del ${days[0].getDate()} al ${days[6].getDate()} de ${meses[days[6].getMonth()]} ${days[6].getFullYear()}`;
+
+  let html = '<div style="display:grid;grid-template-columns:64px repeat(7,1fr)">';
+  html += '<div style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px"></div>';
+  days.forEach(d => {
+    const isToday = fmtDate(d)==='2026-03-01';
+    const numStyle = isToday ? 'background:var(--ink);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center' : '';
+    html += `<div style="text-align:center;padding:10px 4px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:600">${diasCorto[d.getDay()]}</div>
+      <div style="font-size:20px;font-family:'DM Serif Display',serif;margin-top:2px"><span style="${numStyle}">${d.getDate()}</span></div>
+    </div>`;
+  });
+
+  for (let h=9; h<=20; h++) {
+    const hStr = String(h).padStart(2,'0')+':00';
+    html += `<div style="border-right:1px solid var(--border);border-bottom:1px solid rgba(226,221,214,0.5);padding:6px 8px 0;font-size:10px;color:var(--muted);height:60px;vertical-align:top">${hStr}</div>`;
+    days.forEach(d => {
+      const ds = fmtDate(d);
+      const citasSlot = citas.filter(c => c.fecha===ds && Math.floor(timeToMin(c.hora)/60)===h);
+      let inner = '';
+      citasSlot.forEach(c => {
+        const col = colores[(c.servicio_id-1)%colores.length];
+        inner += `<div class="appointment ${col}" style="margin-bottom:2px;font-size:10px">
+          <div style="font-weight:600">${c.cliente.split(' ')[0]}</div>
+          <div style="color:var(--muted)">${c.hora}</div>
+        </div>`;
+      });
+      if (!inner) inner = '<div style="height:50px"></div>';
+      html += `<div style="border-right:1px solid var(--border);border-bottom:1px solid rgba(226,221,214,0.5);padding:4px;height:60px;overflow:hidden">${inner}</div>`;
+    });
+  }
+  html += '</div>';
+  document.getElementById('weekGrid').innerHTML = html;
+}
+
+function changeWeek(n) {
+  currentWeek.setDate(currentWeek.getDate()+n*7);
+  renderWeek();
+}
+
+// ── MONTH VIEW ────────────────────────────────────────────────────────────────
+function renderMonth() {
+  document.getElementById('monthLabel').textContent = `${meses[currentMonth.getMonth()].charAt(0).toUpperCase()+meses[currentMonth.getMonth()].slice(1)} ${currentMonth.getFullYear()}`;
+
+  const year = currentMonth.getFullYear(), month = currentMonth.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const lastDay  = new Date(year, month+1, 0);
+  let startDow = firstDay.getDay(); if (startDow===0) startDow=7; startDow--;
+
+  let html = '<div class="month-days-header">';
+  ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach(d => { html += `<div class="month-day-name">${d}</div>`; });
+  html += '</div><div style="display:grid;grid-template-columns:repeat(7,1fr)">';
+
+  for (let i=0;i<startDow;i++) {
+    const d = new Date(year, month, -startDow+i+1);
+    html += `<div class="month-cell other-month" style="opacity:0.4"><div class="month-cell-num">${d.getDate()}</div></div>`;
+  }
+
+  for (let d=1; d<=lastDay.getDate(); d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = ds==='2026-03-01';
+    const dayCitas = citas.filter(c=>c.fecha===ds);
+    const dots = dayCitas.slice(0,3).map(c=>{
+      const col = colores[(c.servicio_id-1)%colores.length];
+      return `<div class="month-appt-dot ${col}">${c.hora} ${c.cliente.split(' ')[0]}</div>`;
+    }).join('');
+    const more = dayCitas.length>3 ? `<div style="font-size:10px;color:var(--muted)">+${dayCitas.length-3} más</div>` : '';
+    html += `<div class="month-cell" onclick="clickMonthDay('${ds}')">
+      <div class="month-cell-num ${isToday?'today':''}">${d}</div>
+      ${dots}${more}
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('monthGrid').innerHTML = html;
+}
+
+function clickMonthDay(ds) {
+  currentDay = new Date(ds);
+  switchTab('day', document.querySelector('.tab'));
+  document.querySelectorAll('.tab').forEach((t,i)=>{ if(i===0) t.classList.add('active'); else t.classList.remove('active'); });
+  renderDay();
+}
+
+function changeMonth(n) {
+  currentMonth.setMonth(currentMonth.getMonth()+n);
+  renderMonth();
+}
+
+// ── LIST VIEW ─────────────────────────────────────────────────────────────────
+function renderList() {
+  const filterDate = document.getElementById('filterDate').value;
+  const filterSrv  = document.getElementById('filterService').value;
+
+  let filtered = [...citas].sort((a,b)=>{ if(a.fecha!==b.fecha) return a.fecha>b.fecha?1:-1; return timeToMin(a.hora)-timeToMin(b.hora); });
+  if (filterDate) filtered = filtered.filter(c=>c.fecha===filterDate);
+  if (filterSrv)  filtered = filtered.filter(c=>c.servicio_id===parseInt(filterSrv));
+
+  let html = '';
+  let lastDate = '';
+  filtered.forEach(c => {
+    const s = getSrv(c.servicio_id);
+    const col = colores[(c.servicio_id-1)%colores.length];
+    const statusClass = c.estado==='confirmada'?'confirmed':c.estado==='pendiente'?'pending':'cancelled';
+    const statusLabel = c.estado==='confirmada'?'Confirmada':c.estado==='pendiente'?'Pendiente':'Cancelada';
+    if (c.fecha !== lastDate) {
+      const d = new Date(c.fecha);
+      html += `<div style="padding:10px 24px 6px;background:var(--cream);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border)">${dias[d.getDay()]} ${d.getDate()} de ${meses[d.getMonth()]} ${d.getFullYear()}</div>`;
+      lastDate = c.fecha;
+    }
+    html += `<div class="appt-row">
+      <div class="appt-time">${c.hora}</div>
+      <div><div class="appt-client">${c.cliente}</div><div class="appt-phone">${c.tel}</div></div>
+      <div><span class="appt-service-tag">${s.nombre||''}</span></div>
+      <div class="appt-duration">${s.duracion||20} min</div>
+      <div class="appt-price">${c.precio}€</div>
+      <div><span class="status-pill ${statusClass}">${statusLabel}</span></div>
+    </div>`;
+  });
+
+  if (!html) html = '<div style="padding:40px;text-align:center;color:var(--muted)">No hay citas para los filtros seleccionados</div>';
+  document.getElementById('listBody').innerHTML = html;
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  document.getElementById('dayView').style.display   = tab==='day'?'block':'none';
+  document.getElementById('weekView').style.display  = tab==='week'?'block':'none';
+  document.getElementById('monthView').style.display = tab==='month'?'block':'none';
+  document.getElementById('listView').style.display  = tab==='list'?'block':'none';
+
+  if (tab==='week') renderWeek();
+  if (tab==='month') renderMonth();
+  if (tab==='list') renderList();
+}
+
+function setView(v) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = event.currentTarget.textContent.trim().replace(/^./,'').trim();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function addCita() {
+  const nombre   = document.getElementById('mNombre').value.trim();
+  const tel      = document.getElementById('mTelefono').value.trim();
+  const srvId    = parseInt(document.getElementById('mServicio').value);
+  const fecha    = document.getElementById('mFecha').value;
+  const hora     = document.getElementById('mHora').value;
+
+  if (!nombre || !srvId || !fecha || !hora) {
+    showToast('⚠️ Completa los campos obligatorios');
+    return;
+  }
+
+  const s = getSrv(srvId);
+  const nueva = { id: citas.length+1, cliente: nombre, tel: tel||'—', servicio_id: srvId, fecha, hora, duracion: s.duracion||20, precio: s.precio||0, estado:'confirmada' };
+  citas.push(nueva);
+
+  // Actualizar stats
+  const hoy = citas.filter(c=>c.fecha==='2026-03-01').length;
+  document.getElementById('statHoy').textContent = hoy;
+
+  closeModal();
+  showToast('✅ Cita añadida para '+nombre);
+
+  // Refresh vista actual
+  if (currentTab==='day') renderDay();
+  if (currentTab==='week') renderWeek();
+  if (currentTab==='month') renderMonth();
+  if (currentTab==='list') renderList();
+
+  // Reset form
+  document.getElementById('mNombre').value='';
+  document.getElementById('mTelefono').value='';
+  document.getElementById('mServicio').value='';
+  document.getElementById('mNotas').value='';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  populateDropdowns();
+  renderDay();
+
+  document.getElementById('filterDate').addEventListener('change', renderList);
+  document.getElementById('filterService').addEventListener('change', renderList);
+
+  // Set default views hidden
+  document.getElementById('weekView').style.display='none';
+  document.getElementById('monthView').style.display='none';
+  document.getElementById('listView').style.display='none';
+});
+</script>
+</body>
+</html>
