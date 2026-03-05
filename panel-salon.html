@@ -869,6 +869,7 @@ async function init() {
 
   // Cargar negocio
   const negocios = await sb('negocios', 'limit=1&order=created_at.desc');
+  console.log('negocios respuesta:', JSON.stringify(negocios));
   if (negocios && negocios.length > 0) {
     negocioData = negocios[0];
     const name = negocioData.nombre || 'Mi Salón';
